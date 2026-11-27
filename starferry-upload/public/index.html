@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>星渡 · 账号</title>
+<meta name="theme-color" content="#020308">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root {
+  --bg: #020308;
+  --text: #e9ecf5;
+  --muted: #8790a8;
+  --faint: #5b637a;
+  --line: rgba(160, 180, 255, .14);
+  --field: rgba(255, 255, 255, .035);
+  --accent: #7c8cff;
+  --accent-2: #a78bfa;
+  --ok: #5eead4;
+  --err: #fb7185;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+html.no-webgl body { background: radial-gradient(ellipse at 75% 45%, #11163a 0%, #04050d 55%, #020308 100%); }
+#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+.app { position: relative; z-index: 1; width: 100%; max-width: 420px; opacity: 0; transform: translateY(14px); }
+html.bg-ready .app, html.no-webgl .app { animation: appear 1.2s cubic-bezier(.2, .7, .1, 1) 1s forwards; }
+@keyframes appear { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .app { opacity: 1; transform: none; animation: none !important; } }
+.brand { margin-bottom: 18px; text-align: center; font-size: 11px; letter-spacing: .42em; text-indent: .42em; color: var(--muted); text-transform: uppercase; }
+.brand b { display: block; margin-top: 6px; font-size: 13px; font-weight: 500; letter-spacing: .3em; text-indent: .3em; color: var(--text); }
+.card {
+  position: relative;
+  padding: 32px 30px 28px;
+  background: linear-gradient(160deg, rgba(22, 26, 52, .62), rgba(8, 10, 24, .55));
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.card::before {
+  content: ""; position: absolute; left: 24px; right: 24px; top: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(150, 170, 255, .7), transparent);
+}
+h1 { margin: 0 0 6px; font-size: 24px; font-weight: 600; letter-spacing: .04em; }
+.lede { margin: 0 0 22px; font-size: 13px; color: var(--muted); }
+label { display: block; margin: 16px 0 8px; font-size: 12px; font-weight: 500; letter-spacing: .08em; color: #b6bdd2; }
+input, select {
+  width: 100%; height: 44px; padding: 0 14px;
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--field); color: var(--text); font-size: 14px;
+  font-family: inherit; outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+input::placeholder { color: var(--faint); }
+select option { background: #0b0e1e; color: var(--text); }
+input:focus, select:focus {
+  border-color: rgba(124, 140, 255, .75);
+  background: rgba(124, 140, 255, .06);
+  box-shadow: 0 0 0 3px rgba(124, 140, 255, .14), 0 0 24px rgba(124, 140, 255, .18);
+}
+.hint { min-height: 16px; margin-top: 6px; font-size: 12px; color: var(--faint); }
+.hint.ok { color: var(--ok); }
+.hint.error { color: var(--err); }
+.msg { min-height: 18px; margin: 14px 0 0; font-size: 13px; }
+.msg.ok { color: var(--ok); }
+.msg.error { color: var(--err); }
+.low-balance { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 0 0; padding: 12px 14px; border-radius: 12px; font-size: 14px; color: #ffd27a; border: 1px solid rgba(255, 210, 122, .4); background: rgba(255, 210, 122, .08); }
+.low-balance[hidden] { display: none; }
+.topup-go { flex: none; height: 32px; padding: 0 16px; border: 0; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: #fff; cursor: pointer; background: linear-gradient(100deg, #5b6cff, #8b5cf6); }
+.bubble.error .topup-go { display: block; margin-top: 10px; }
+.btn {
+  position: relative; overflow: hidden;
+  width: 100%; height: 46px; margin-top: 16px;
+  border: 0; border-radius: 10px; font-size: 14px; font-weight: 600; letter-spacing: .2em; text-indent: .2em;
+  font-family: inherit; cursor: pointer;
+}
+.btn.primary {
+  background: linear-gradient(100deg, #5b6cff, #8b5cf6);
+  color: #fff;
+  box-shadow: 0 10px 30px rgba(98, 102, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+  transition: box-shadow .25s, transform .25s;
+}
+.btn.primary::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .28), transparent);
+  transform: skewX(-20deg); transition: left .7s;
+}
+.btn.primary:hover { box-shadow: 0 14px 40px rgba(110, 110, 255, .55), inset 0 1px 0 rgba(255, 255, 255, .3); transform: translateY(-1px); }
+.btn.primary:hover::after { left: 120%; }
+.links { display: flex; justify-content: space-between; margin-top: 20px; }
+.link { padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; font-family: inherit; cursor: pointer; }
+.link:hover { color: #b4bdff; }
+.code-row { display: flex; gap: 8px; }
+.code-row input { flex: 1; min-width: 0; letter-spacing: .3em; }
+.btn.passkey { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; letter-spacing: .02em; text-indent: 0; font-weight: 500; font-size: 14px; color: var(--text); background: rgba(124, 140, 255, .1); border: 1px solid rgba(124, 140, 255, .45); }
+.btn.passkey:hover:not(:disabled) { background: rgba(124, 140, 255, .18); border-color: rgba(124, 140, 255, .8); }
+.btn.passkey:disabled { opacity: .6; cursor: default; }
+.btn.passkey[hidden], #passkey-signup[hidden] { display: none; }
+.pk-hint { margin-top: 6px; text-align: center; }
+.pk-hint[hidden] { display: none; }
+.pk-ico { width: 20px; height: 20px; flex: 0 0 20px; }
+.sec-title { margin: 22px 0 4px; font-size: 16px; font-weight: 600; }
+.pk-list { list-style: none; margin: 12px 0 0; padding: 0; }
+.pk-list li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
+.pk-list li small { display: block; color: var(--faint); margin-top: 2px; }
+.pk-list .empty { color: var(--faint); justify-content: center; }
+.btn-code {
+  flex: 0 0 116px; height: 44px;
+  border: 1px solid rgba(124, 140, 255, .45); border-radius: 10px;
+  background: rgba(124, 140, 255, .08); color: #c3caff; font-size: 13px;
+  font-family: inherit; cursor: pointer; transition: background .2s, border-color .2s;
+}
+.btn-code:hover:not(:disabled) { background: rgba(124, 140, 255, .18); border-color: rgba(124, 140, 255, .8); }
+.btn-code:disabled { border-color: var(--line); background: transparent; color: var(--faint); cursor: not-allowed; }
+
+/* ---------- console ---------- */
+#bg { transition: opacity .8s; }
+body.console #bg { opacity: .35; }
+body.console { justify-content: center; align-items: flex-start; padding: 40px 24px; }
+.app.wide { max-width: 1080px; }
+.app.wide .brand { text-align: left; text-indent: 0; }
+.app.wide .card { padding: 28px 32px; }
+.console-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.console-head .lede { margin-bottom: 10px; }
+.head-actions { display: flex; align-items: center; gap: 16px; padding-top: 4px; }
+.ghost {
+  height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px;
+  background: rgba(255, 255, 255, .03); color: var(--text); font-size: 13px; font-family: inherit; cursor: pointer; white-space: nowrap;
+}
+.ghost:hover { border-color: rgba(124, 140, 255, .6); background: rgba(124, 140, 255, .1); }
+.ctabs { display: flex; gap: 4px; margin: 6px 0 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.ctabs::-webkit-scrollbar { display: none; }
+.ctab {
+  position: relative; padding: 12px 16px; border: 0; background: none; color: var(--muted);
+  font-size: 14px; font-family: inherit; cursor: pointer; white-space: nowrap;
+}
+.ctab:hover { color: var(--text); }
+.ctab.active { color: var(--text); }
+.ctab.active::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: linear-gradient(90deg, #5b6cff, #8b5cf6); border-radius: 2px; }
+.panel h3 { margin: 26px 0 10px; font-size: 13px; font-weight: 600; letter-spacing: .08em; color: #b6bdd2; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.seg-btn { height: 30px; padding: 0 14px; border: 0; border-radius: 7px; background: none; color: var(--muted); font-size: 13px; font-family: inherit; cursor: pointer; }
+.seg-btn.active { background: rgba(124, 140, 255, .18); color: var(--text); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.stat { padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, .025); }
+.stat span { display: block; font-size: 12px; color: var(--muted); }
+.stat b { display: block; margin-top: 8px; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat em { display: block; min-height: 16px; margin-top: 4px; font-size: 11px; font-style: normal; color: var(--faint); }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 14px; text-align: left; white-space: nowrap; border-bottom: 1px solid rgba(160, 180, 255, .08); }
+th { font-weight: 500; font-size: 12px; color: var(--muted); background: rgba(255, 255, 255, .02); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.empty { padding: 22px; text-align: center; color: var(--faint); }
+td .bad { color: var(--err); }
+td .dim { color: var(--faint); }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+.inline-form { display: flex; gap: 10px; max-width: 520px; }
+.inline-form input { flex: 1; }
+.btn.small { width: auto; height: 44px; margin: 0; padding: 0 20px; letter-spacing: .08em; text-indent: 0; white-space: nowrap; }
+#panel-quota .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pay-methods { display: flex; flex-direction: column; gap: 8px; margin: 14px 0; }
+.pm { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; font-weight: 400; letter-spacing: 0; color: var(--text); }
+.pm input { width: 16px; height: 16px; }
+.pm.off { color: var(--faint); }
+.admin-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
+.admin-form label { margin: 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.admin-form label.check { flex-direction: row; align-items: center; gap: 8px; grid-column: span 3; font-size: 13px; color: var(--text); }
+.admin-form label.check input { width: 16px; height: 16px; }
+.admin-form .btn.small { justify-self: start; }
+#codes-new-list { white-space: pre; }
+@media (max-width: 760px) { .admin-form { grid-template-columns: 1fr 1fr; } .admin-form label.check { grid-column: span 2; } #panel-quota .stats { grid-template-columns: 1fr; } }
+.keybox { margin: 14px 0 6px; padding: 14px 16px; border: 1px solid rgba(94, 234, 212, .35); border-radius: 12px; background: rgba(94, 234, 212, .06); font-size: 13px; }
+.keybox p { margin: 0 0 10px; }
+.copy-row { display: flex; align-items: center; gap: 10px; }
+.copy-row code { flex: 1; min-width: 0; overflow-x: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(0, 0, 0, .25); white-space: nowrap; }
+#panel-keys .tbl-wrap { margin-top: 18px; }
+.play-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.play-bar select { width: auto; min-width: 200px; flex: 0 1 auto; }
+.chat { display: flex; flex-direction: column; gap: 12px; height: 420px; margin: 14px 0; padding: 16px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, .2); }
+.chat-empty { margin: auto; color: var(--faint); font-size: 13px; }
+.bubble { max-width: 82%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; }
+.bubble.user { align-self: flex-end; background: rgba(124, 140, 255, .2); border: 1px solid rgba(124, 140, 255, .3); }
+.bubble.assistant { align-self: flex-start; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
+.bubble.error { align-self: flex-start; color: var(--err); border: 1px solid rgba(251, 113, 133, .35); background: rgba(251, 113, 133, .06); }
+.bubble.typing::after { content: "▍"; margin-left: 2px; color: var(--accent); animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.bubble small { display: block; margin-top: 6px; font-size: 11px; color: var(--faint); white-space: normal; }
+.play-form { display: flex; gap: 10px; align-items: flex-end; }
+.play-form textarea {
+  flex: 1; min-height: 72px; max-height: 240px; padding: 12px 14px; resize: vertical;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--text);
+  font: 14px/1.6 inherit; font-family: inherit; outline: none;
+}
+.play-form textarea:focus { border-color: rgba(124, 140, 255, .75); box-shadow: 0 0 0 3px rgba(124, 140, 255, .14); }
+.docs > p { margin: 0; font-size: 14px; line-height: 1.7; color: #c7cce0; }
+.code-wrap { position: relative; }
+.code-wrap pre { margin: 0; padding: 14px 16px; overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: rgba(0, 0, 0, .3); font: 12.5px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #d6dbf0; }
+.code-wrap .ghost { position: absolute; top: 8px; right: 8px; height: 28px; padding: 0 10px; font-size: 12px; }
+.docs ul, .docs ol { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.9; color: #c7cce0; }
+.docs ol.steps { margin-bottom: 12px; }
+.docs ol.steps code { padding: 1px 6px; border-radius: 5px; background: rgba(255, 255, 255, .06); font-size: 12px; }
+@media (max-width: 760px) {
+  body.console { padding: 16px; }
+  .app.wide .card { padding: 22px 16px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat b { font-size: 20px; }
+  .console-head { flex-direction: column; gap: 0; }
+  .inline-form, .play-form { flex-direction: column; align-items: stretch; }
+  .btn.small { width: 100%; }
+  .play-bar select { min-width: 0; flex: 1; }
+  .chat { height: 360px; }
+  .bubble { max-width: 92%; }
+}
+.consent { margin: 14px 0 0; font-size: 12px; color: var(--faint); }
+.consent a, .legal-links a { color: var(--muted); text-decoration: none; }
+.consent a:hover, .legal-links a:hover { color: var(--text); text-decoration: underline; }
+.legal-links { margin: 16px 0 0; text-align: center; font-size: 12px; color: var(--faint); }
+.divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 2px; font-size: 12px; color: var(--faint); }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.oauth-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.oauth-grid .btn.oauth-btn[hidden] { display: none; }
+.btn.oauth-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px;
+  text-decoration: none; letter-spacing: .02em; text-indent: 0; font-weight: 500; font-size: 13px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25); transition: filter .2s;
+}
+.btn.oauth-btn:hover { filter: brightness(1.08); }
+.btn.google { background: #fff; color: #1f1f1f; }
+.btn.microsoft { background: #fff; color: #5e5e5e; }
+.btn.github { background: #24292f; color: #fff; border: 1px solid rgba(255, 255, 255, .15); }
+.btn.gitee { background: #c71d23; color: #fff; }
+.btn.linuxdo { background: #f5b301; color: #1b1b1b; }
+.btn.discord { background: #5865f2; color: #fff; }
+.btn.huggingface { background: #0b0f19; color: #fff; border: 1px solid rgba(255, 255, 255, .15); }
+.btn.slack { background: #fff; color: #1d1c1d; }
+.btn.huggingface .o-logo { width: 21px; height: 20px; flex-basis: 21px; }
+.p-logo { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, .18); }
+.btn.linuxdo .p-logo { background: rgba(0, 0, 0, .15); }
+.o-logo { width: 18px; height: 18px; flex: 0 0 18px; display: block; }
+.btn.discord .o-logo { width: 20px; height: 20px; flex-basis: 20px; }
+.g-logo {
+  width: 18px; height: 18px; flex: 0 0 18px;
+  background: conic-gradient(from -45deg, #ea4335 0 25%, #4285f4 0 50%, #34a853 0 75%, #fbbc05 0);
+  -webkit-mask: radial-gradient(circle, transparent 0 4px, #000 4.5px 9px, transparent 9.5px);
+  mask: radial-gradient(circle, transparent 0 4px, #000 4.5px 9px, transparent 9.5px);
+  border-radius: 50%;
+}
+[hidden] { display: none; }
+@media (min-width: 901px) {
+  body { justify-content: flex-start; padding-left: max(24px, 9vw); }
+}
+@media (max-width: 480px) {
+  body { padding: 16px; }
+  .card { padding: 26px 20px 22px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand">StarFerry<b>星渡</b></div>
+  <div class="card">
+
+    <section id="view-login" class="view">
+      <h1>登录</h1>
+      <p class="lede">用注册时的用户名或邮箱登录</p>
+      <form id="form-login" novalidate>
+        <label for="login-account">账号</label>
+        <input id="login-account" type="text" autocomplete="username" placeholder="用户名 / 邮箱">
+        <label for="login-password">密码</label>
+        <input id="login-password" type="password" autocomplete="current-password" placeholder="请输入密码">
+        <div id="login-msg" class="msg" role="alert"></div>
+        <button type="submit" class="btn primary">登录</button>
+      </form>
+      <button type="button" id="btn-passkey-login" class="btn passkey" hidden><svg class="pk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.2 4.2"/><path d="M8.5 9.5a3.5 3.5 0 0 1 7 0V14a11 11 0 0 1-.6 3.6"/><path d="M5.5 16.5A13 13 0 0 0 6 13V9.5a6 6 0 0 1 9.4-4.9"/><path d="M18.2 7.5a6 6 0 0 1 .3 2V13a15 15 0 0 1-.4 3.4"/><path d="M3.4 12.5V9.5a8.6 8.6 0 0 1 1.4-4.7"/></svg>用指纹 / 面容登录</button>
+      <p class="hint pk-hint" id="passkey-login-hint">第一次用？先到「注册新账号」一键用指纹注册。电脑没有指纹的话会弹出二维码，用存了通行密钥的手机扫一下就能登录。</p>
+      <div class="oauth" hidden>
+        <div class="divider"><span>或使用以下账号登录</span></div>
+        <div class="oauth-grid">
+          <a class="btn oauth-btn google" data-provider="google" href="/api/oauth/google/start" hidden><svg class="o-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google</a>
+          <a class="btn oauth-btn microsoft" data-provider="microsoft" href="/api/oauth/microsoft/start" hidden><svg class="o-logo" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>Microsoft</a>
+          <a class="btn oauth-btn github" data-provider="github" href="/api/oauth/github/start" hidden><svg class="o-logo" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+          <a class="btn oauth-btn gitee" data-provider="gitee" href="/api/oauth/gitee/start" hidden><svg class="o-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.984 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.016 0zm6.09 5.333c.328 0 .593.266.592.593v1.482a.594.594 0 0 1-.593.592H9.777c-.982 0-1.778.796-1.778 1.778v5.63c0 .327.266.592.593.592h5.63c.982 0 1.778-.796 1.778-1.778v-.296a.593.593 0 0 0-.592-.593h-4.15a.592.592 0 0 1-.592-.592v-1.482a.593.593 0 0 1 .593-.592h6.815c.327 0 .593.265.593.592v3.408a4 4 0 0 1-4 4H5.926a.593.593 0 0 1-.593-.593V9.778a4.444 4.444 0 0 1 4.445-4.444h8.296Z"/></svg>Gitee</a>
+          <a class="btn oauth-btn discord" data-provider="discord" href="/api/oauth/discord/start" hidden><svg class="o-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+          <a class="btn oauth-btn huggingface" data-provider="huggingface" href="/api/oauth/huggingface/start" hidden><svg class="o-logo" viewBox="0 0 95 88" fill="none" aria-hidden="true"> <path fill="#FFD21E" d="M47.21 76.5a34.75 34.75 0 1 0 0-69.5 34.75 34.75 0 0 0 0 69.5Z" /> <path fill="#FF9D0B" d="M81.96 41.75a34.75 34.75 0 1 0-69.5 0 34.75 34.75 0 0 0 69.5 0Zm-73.5 0a38.75 38.75 0 1 1 77.5 0 38.75 38.75 0 0 1-77.5 0Z" /> <path fill="#3A3B45" d="M58.5 32.3c1.28.44 1.78 3.06 3.07 2.38a5 5 0 1 0-6.76-2.07c.61 1.15 2.55-.72 3.7-.32ZM34.95 32.3c-1.28.44-1.79 3.06-3.07 2.38a5 5 0 1 1 6.76-2.07c-.61 1.15-2.56-.72-3.7-.32Z" /> <path fill="#FF323D" d="M46.96 56.29c9.83 0 13-8.76 13-13.26 0-2.34-1.57-1.6-4.09-.36-2.33 1.15-5.46 2.74-8.9 2.74-7.19 0-13-6.88-13-2.38s3.16 13.26 13 13.26Z" /> <path fill="#3A3B45" fill-rule="evenodd" d="M39.43 54a8.7 8.7 0 0 1 5.3-4.49c.4-.12.81.57 1.24 1.28.4.68.82 1.37 1.24 1.37.45 0 .9-.68 1.33-1.35.45-.7.89-1.38 1.32-1.25a8.61 8.61 0 0 1 5 4.17c3.73-2.94 5.1-7.74 5.1-10.7 0-2.34-1.57-1.6-4.09-.36l-.14.07c-2.31 1.15-5.39 2.67-8.77 2.67s-6.45-1.52-8.77-2.67c-2.6-1.29-4.23-2.1-4.23.29 0 3.05 1.46 8.06 5.47 10.97Z" clip-rule="evenodd" /> <path fill="#FF9D0B" d="M70.71 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM24.21 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM17.52 48c-1.62 0-3.06.66-4.07 1.87a5.97 5.97 0 0 0-1.33 3.76 7.1 7.1 0 0 0-1.94-.3c-1.55 0-2.95.59-3.94 1.66a5.8 5.8 0 0 0-.8 7 5.3 5.3 0 0 0-1.79 2.82c-.24.9-.48 2.8.8 4.74a5.22 5.22 0 0 0-.37 5.02c1.02 2.32 3.57 4.14 8.52 6.1 3.07 1.22 5.89 2 5.91 2.01a44.33 44.33 0 0 0 10.93 1.6c5.86 0 10.05-1.8 12.46-5.34 3.88-5.69 3.33-10.9-1.7-15.92-2.77-2.78-4.62-6.87-5-7.77-.78-2.66-2.84-5.62-6.25-5.62a5.7 5.7 0 0 0-4.6 2.46c-1-1.26-1.98-2.25-2.86-2.82A7.4 7.4 0 0 0 17.52 48Zm0 4c.51 0 1.14.22 1.82.65 2.14 1.36 6.25 8.43 7.76 11.18.5.92 1.37 1.31 2.14 1.31 1.55 0 2.75-1.53.15-3.48-3.92-2.93-2.55-7.72-.68-8.01.08-.02.17-.02.24-.02 1.7 0 2.45 2.93 2.45 2.93s2.2 5.52 5.98 9.3c3.77 3.77 3.97 6.8 1.22 10.83-1.88 2.75-5.47 3.58-9.16 3.58-3.81 0-7.73-.9-9.92-1.46-.11-.03-13.45-3.8-11.76-7 .28-.54.75-.76 1.34-.76 2.38 0 6.7 3.54 8.57 3.54.41 0 .7-.17.83-.6.79-2.85-12.06-4.05-10.98-8.17.2-.73.71-1.02 1.44-1.02 3.14 0 10.2 5.53 11.68 5.53.11 0 .2-.03.24-.1.74-1.2.33-2.04-4.9-5.2-5.21-3.16-8.88-5.06-6.8-7.33.24-.26.58-.38 1-.38 3.17 0 10.66 6.82 10.66 6.82s2.02 2.1 3.25 2.1c.28 0 .52-.1.68-.38.86-1.46-8.06-8.22-8.56-11.01-.34-1.9.24-2.85 1.31-2.85Z" /> <path fill="#FFD21E" d="M38.6 76.69c2.75-4.04 2.55-7.07-1.22-10.84-3.78-3.77-5.98-9.3-5.98-9.3s-.82-3.2-2.69-2.9c-1.87.3-3.24 5.08.68 8.01 3.91 2.93-.78 4.92-2.29 2.17-1.5-2.75-5.62-9.82-7.76-11.18-2.13-1.35-3.63-.6-3.13 2.2.5 2.79 9.43 9.55 8.56 11-.87 1.47-3.93-1.71-3.93-1.71s-9.57-8.71-11.66-6.44c-2.08 2.27 1.59 4.17 6.8 7.33 5.23 3.16 5.64 4 4.9 5.2-.75 1.2-12.28-8.53-13.36-4.4-1.08 4.11 11.77 5.3 10.98 8.15-.8 2.85-9.06-5.38-10.74-2.18-1.7 3.21 11.65 6.98 11.76 7.01 4.3 1.12 15.25 3.49 19.08-2.12Z" /> <path fill="#FF9D0B" d="M77.4 48c1.62 0 3.07.66 4.07 1.87a5.97 5.97 0 0 1 1.33 3.76 7.1 7.1 0 0 1 1.95-.3c1.55 0 2.95.59 3.94 1.66a5.8 5.8 0 0 1 .8 7 5.3 5.3 0 0 1 1.78 2.82c.24.9.48 2.8-.8 4.74a5.22 5.22 0 0 1 .37 5.02c-1.02 2.32-3.57 4.14-8.51 6.1-3.08 1.22-5.9 2-5.92 2.01a44.33 44.33 0 0 1-10.93 1.6c-5.86 0-10.05-1.8-12.46-5.34-3.88-5.69-3.33-10.9 1.7-15.92 2.78-2.78 4.63-6.87 5.01-7.77.78-2.66 2.83-5.62 6.24-5.62a5.7 5.7 0 0 1 4.6 2.46c1-1.26 1.98-2.25 2.87-2.82A7.4 7.4 0 0 1 77.4 48Zm0 4c-.51 0-1.13.22-1.82.65-2.13 1.36-6.25 8.43-7.76 11.18a2.43 2.43 0 0 1-2.14 1.31c-1.54 0-2.75-1.53-.14-3.48 3.91-2.93 2.54-7.72.67-8.01a1.54 1.54 0 0 0-.24-.02c-1.7 0-2.45 2.93-2.45 2.93s-2.2 5.52-5.97 9.3c-3.78 3.77-3.98 6.8-1.22 10.83 1.87 2.75 5.47 3.58 9.15 3.58 3.82 0 7.73-.9 9.93-1.46.1-.03 13.45-3.8 11.76-7-.29-.54-.75-.76-1.34-.76-2.38 0-6.71 3.54-8.57 3.54-.42 0-.71-.17-.83-.6-.8-2.85 12.05-4.05 10.97-8.17-.19-.73-.7-1.02-1.44-1.02-3.14 0-10.2 5.53-11.68 5.53-.1 0-.19-.03-.23-.1-.74-1.2-.34-2.04 4.88-5.2 5.23-3.16 8.9-5.06 6.8-7.33-.23-.26-.57-.38-.98-.38-3.18 0-10.67 6.82-10.67 6.82s-2.02 2.1-3.24 2.1a.74.74 0 0 1-.68-.38c-.87-1.46 8.05-8.22 8.55-11.01.34-1.9-.24-2.85-1.31-2.85Z" /> <path fill="#FFD21E" d="M56.33 76.69c-2.75-4.04-2.56-7.07 1.22-10.84 3.77-3.77 5.97-9.3 5.97-9.3s.82-3.2 2.7-2.9c1.86.3 3.23 5.08-.68 8.01-3.92 2.93.78 4.92 2.28 2.17 1.51-2.75 5.63-9.82 7.76-11.18 2.13-1.35 3.64-.6 3.13 2.2-.5 2.79-9.42 9.55-8.55 11 .86 1.47 3.92-1.71 3.92-1.71s9.58-8.71 11.66-6.44c2.08 2.27-1.58 4.17-6.8 7.33-5.23 3.16-5.63 4-4.9 5.2.75 1.2 12.28-8.53 13.36-4.4 1.08 4.11-11.76 5.3-10.97 8.15.8 2.85 9.05-5.38 10.74-2.18 1.69 3.21-11.65 6.98-11.76 7.01-4.31 1.12-15.26 3.49-19.08-2.12Z" /> </svg>Hugging Face</a>
+          <a class="btn oauth-btn slack" data-provider="slack" href="/api/oauth/slack/start" hidden><svg class="o-logo" viewBox="0 0 127 127" fill="none" aria-hidden="true"> <path d="M27.2 80c0 7.3-5.9 13.2-13.2 13.2C6.7 93.2.8 87.3.8 80c0-7.3 5.9-13.2 13.2-13.2h13.2V80zm6.6 0c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2v33c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V80z" fill="#E01E5A"/> <path d="M47 27c-7.3 0-13.2-5.9-13.2-13.2C33.8 6.5 39.7.6 47 .6c7.3 0 13.2 5.9 13.2 13.2V27H47zm0 6.7c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H13.9C6.6 60.1.7 54.2.7 46.9c0-7.3 5.9-13.2 13.2-13.2H47z" fill="#36C5F0"/> <path d="M99.9 46.9c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H99.9V46.9zm-6.6 0c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V13.8C66.9 6.5 72.8.6 80.1.6c7.3 0 13.2 5.9 13.2 13.2v33.1z" fill="#2EB67D"/> <path d="M80.1 99.8c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V99.8h13.2zm0-6.6c-7.3 0-13.2-5.9-13.2-13.2 0-7.3 5.9-13.2 13.2-13.2h33.1c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H80.1z" fill="#ECB22E"/> </svg>Slack</a>
+          <a class="btn oauth-btn linuxdo" data-provider="linuxdo" href="/api/oauth/linuxdo/start" hidden><span class="p-logo" aria-hidden="true">L</span>LINUX DO</a>
+        </div>
+      </div>
+      <div class="links">
+        <button type="button" class="link" data-go="register">注册新账号</button>
+        <button type="button" class="link" data-go="forgot">忘记密码</button>
+      </div>
+    </section>
+
+    <section id="view-register" class="view" hidden>
+      <h1>注册</h1>
+      <p class="lede">用邮箱创建账号，验证码会发到你的邮箱</p>
+      <form id="form-register" novalidate>
+        <label for="reg-email">邮箱</label>
+        <input id="reg-email" type="email" autocomplete="email" placeholder="请输入邮箱">
+        <label for="reg-code">验证码</label>
+        <div class="code-row">
+          <input id="reg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码">
+          <button type="button" id="btn-reg-code" class="btn-code">获取验证码</button>
+        </div>
+        <div id="reg-code-status" class="hint" role="status"></div>
+        <label for="reg-username">用户名</label>
+        <input id="reg-username" type="text" autocomplete="username" placeholder="请输入用户名">
+        <div id="username-status" class="hint" role="status"></div>
+        <label for="reg-password">密码</label>
+        <input id="reg-password" type="password" autocomplete="new-password" placeholder="至少 8 位，含大小写字母和数字">
+        <div id="password-status" class="hint" role="status"></div>
+        <label for="reg-confirm">确认密码</label>
+        <input id="reg-confirm" type="password" autocomplete="new-password" placeholder="请再次输入密码">
+        <div id="confirm-status" class="hint" role="status"></div>
+        <div id="register-msg" class="msg" role="alert"></div>
+        <p class="consent">注册即表示你同意<a href="/terms.html" target="_blank" rel="noopener">《服务条款》</a>和<a href="/privacy.html" target="_blank" rel="noopener">《隐私政策》</a></p>
+        <button type="submit" class="btn primary">注册并进入</button>
+      </form>
+      <div id="passkey-signup" hidden>
+        <div class="divider"><span>不想用邮箱？</span></div>
+        <button type="button" id="btn-passkey-signup" class="btn passkey"><svg class="pk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.2 4.2"/><path d="M8.5 9.5a3.5 3.5 0 0 1 7 0V14a11 11 0 0 1-.6 3.6"/><path d="M5.5 16.5A13 13 0 0 0 6 13V9.5a6 6 0 0 1 9.4-4.9"/><path d="M18.2 7.5a6 6 0 0 1 .3 2V13a15 15 0 0 1-.4 3.4"/><path d="M3.4 12.5V9.5a8.6 8.6 0 0 1 1.4-4.7"/></svg>一键用指纹 / 面容注册</button>
+        <p class="hint">什么都不用填，用户名会自动起一个。点了以后系统会弹窗：手机直接验证指纹 / 面容；<strong>电脑会显示一个二维码</strong>，用手机相机扫一下，按提示把通行密钥存到手机的密码管理里（iPhone 是「钥匙串」，安卓是「Google 密码管理器」）。以后登录时再扫一次码、验一下指纹就行。</p>
+      </div>
+      <div class="oauth" hidden>
+        <div class="divider"><span>或使用以下账号注册 / 登录</span></div>
+        <div class="oauth-grid">
+          <a class="btn oauth-btn google" data-provider="google" href="/api/oauth/google/start" hidden><svg class="o-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Google</a>
+          <a class="btn oauth-btn microsoft" data-provider="microsoft" href="/api/oauth/microsoft/start" hidden><svg class="o-logo" viewBox="0 0 21 21" aria-hidden="true"><rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/><rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/></svg>Microsoft</a>
+          <a class="btn oauth-btn github" data-provider="github" href="/api/oauth/github/start" hidden><svg class="o-logo" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+          <a class="btn oauth-btn gitee" data-provider="gitee" href="/api/oauth/gitee/start" hidden><svg class="o-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M11.984 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.016 0zm6.09 5.333c.328 0 .593.266.592.593v1.482a.594.594 0 0 1-.593.592H9.777c-.982 0-1.778.796-1.778 1.778v5.63c0 .327.266.592.593.592h5.63c.982 0 1.778-.796 1.778-1.778v-.296a.593.593 0 0 0-.592-.593h-4.15a.592.592 0 0 1-.592-.592v-1.482a.593.593 0 0 1 .593-.592h6.815c.327 0 .593.265.593.592v3.408a4 4 0 0 1-4 4H5.926a.593.593 0 0 1-.593-.593V9.778a4.444 4.444 0 0 1 4.445-4.444h8.296Z"/></svg>Gitee</a>
+          <a class="btn oauth-btn discord" data-provider="discord" href="/api/oauth/discord/start" hidden><svg class="o-logo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>Discord</a>
+          <a class="btn oauth-btn huggingface" data-provider="huggingface" href="/api/oauth/huggingface/start" hidden><svg class="o-logo" viewBox="0 0 95 88" fill="none" aria-hidden="true"> <path fill="#FFD21E" d="M47.21 76.5a34.75 34.75 0 1 0 0-69.5 34.75 34.75 0 0 0 0 69.5Z" /> <path fill="#FF9D0B" d="M81.96 41.75a34.75 34.75 0 1 0-69.5 0 34.75 34.75 0 0 0 69.5 0Zm-73.5 0a38.75 38.75 0 1 1 77.5 0 38.75 38.75 0 0 1-77.5 0Z" /> <path fill="#3A3B45" d="M58.5 32.3c1.28.44 1.78 3.06 3.07 2.38a5 5 0 1 0-6.76-2.07c.61 1.15 2.55-.72 3.7-.32ZM34.95 32.3c-1.28.44-1.79 3.06-3.07 2.38a5 5 0 1 1 6.76-2.07c-.61 1.15-2.56-.72-3.7-.32Z" /> <path fill="#FF323D" d="M46.96 56.29c9.83 0 13-8.76 13-13.26 0-2.34-1.57-1.6-4.09-.36-2.33 1.15-5.46 2.74-8.9 2.74-7.19 0-13-6.88-13-2.38s3.16 13.26 13 13.26Z" /> <path fill="#3A3B45" fill-rule="evenodd" d="M39.43 54a8.7 8.7 0 0 1 5.3-4.49c.4-.12.81.57 1.24 1.28.4.68.82 1.37 1.24 1.37.45 0 .9-.68 1.33-1.35.45-.7.89-1.38 1.32-1.25a8.61 8.61 0 0 1 5 4.17c3.73-2.94 5.1-7.74 5.1-10.7 0-2.34-1.57-1.6-4.09-.36l-.14.07c-2.31 1.15-5.39 2.67-8.77 2.67s-6.45-1.52-8.77-2.67c-2.6-1.29-4.23-2.1-4.23.29 0 3.05 1.46 8.06 5.47 10.97Z" clip-rule="evenodd" /> <path fill="#FF9D0B" d="M70.71 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM24.21 37a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5ZM17.52 48c-1.62 0-3.06.66-4.07 1.87a5.97 5.97 0 0 0-1.33 3.76 7.1 7.1 0 0 0-1.94-.3c-1.55 0-2.95.59-3.94 1.66a5.8 5.8 0 0 0-.8 7 5.3 5.3 0 0 0-1.79 2.82c-.24.9-.48 2.8.8 4.74a5.22 5.22 0 0 0-.37 5.02c1.02 2.32 3.57 4.14 8.52 6.1 3.07 1.22 5.89 2 5.91 2.01a44.33 44.33 0 0 0 10.93 1.6c5.86 0 10.05-1.8 12.46-5.34 3.88-5.69 3.33-10.9-1.7-15.92-2.77-2.78-4.62-6.87-5-7.77-.78-2.66-2.84-5.62-6.25-5.62a5.7 5.7 0 0 0-4.6 2.46c-1-1.26-1.98-2.25-2.86-2.82A7.4 7.4 0 0 0 17.52 48Zm0 4c.51 0 1.14.22 1.82.65 2.14 1.36 6.25 8.43 7.76 11.18.5.92 1.37 1.31 2.14 1.31 1.55 0 2.75-1.53.15-3.48-3.92-2.93-2.55-7.72-.68-8.01.08-.02.17-.02.24-.02 1.7 0 2.45 2.93 2.45 2.93s2.2 5.52 5.98 9.3c3.77 3.77 3.97 6.8 1.22 10.83-1.88 2.75-5.47 3.58-9.16 3.58-3.81 0-7.73-.9-9.92-1.46-.11-.03-13.45-3.8-11.76-7 .28-.54.75-.76 1.34-.76 2.38 0 6.7 3.54 8.57 3.54.41 0 .7-.17.83-.6.79-2.85-12.06-4.05-10.98-8.17.2-.73.71-1.02 1.44-1.02 3.14 0 10.2 5.53 11.68 5.53.11 0 .2-.03.24-.1.74-1.2.33-2.04-4.9-5.2-5.21-3.16-8.88-5.06-6.8-7.33.24-.26.58-.38 1-.38 3.17 0 10.66 6.82 10.66 6.82s2.02 2.1 3.25 2.1c.28 0 .52-.1.68-.38.86-1.46-8.06-8.22-8.56-11.01-.34-1.9.24-2.85 1.31-2.85Z" /> <path fill="#FFD21E" d="M38.6 76.69c2.75-4.04 2.55-7.07-1.22-10.84-3.78-3.77-5.98-9.3-5.98-9.3s-.82-3.2-2.69-2.9c-1.87.3-3.24 5.08.68 8.01 3.91 2.93-.78 4.92-2.29 2.17-1.5-2.75-5.62-9.82-7.76-11.18-2.13-1.35-3.63-.6-3.13 2.2.5 2.79 9.43 9.55 8.56 11-.87 1.47-3.93-1.71-3.93-1.71s-9.57-8.71-11.66-6.44c-2.08 2.27 1.59 4.17 6.8 7.33 5.23 3.16 5.64 4 4.9 5.2-.75 1.2-12.28-8.53-13.36-4.4-1.08 4.11 11.77 5.3 10.98 8.15-.8 2.85-9.06-5.38-10.74-2.18-1.7 3.21 11.65 6.98 11.76 7.01 4.3 1.12 15.25 3.49 19.08-2.12Z" /> <path fill="#FF9D0B" d="M77.4 48c1.62 0 3.07.66 4.07 1.87a5.97 5.97 0 0 1 1.33 3.76 7.1 7.1 0 0 1 1.95-.3c1.55 0 2.95.59 3.94 1.66a5.8 5.8 0 0 1 .8 7 5.3 5.3 0 0 1 1.78 2.82c.24.9.48 2.8-.8 4.74a5.22 5.22 0 0 1 .37 5.02c-1.02 2.32-3.57 4.14-8.51 6.1-3.08 1.22-5.9 2-5.92 2.01a44.33 44.33 0 0 1-10.93 1.6c-5.86 0-10.05-1.8-12.46-5.34-3.88-5.69-3.33-10.9 1.7-15.92 2.78-2.78 4.63-6.87 5.01-7.77.78-2.66 2.83-5.62 6.24-5.62a5.7 5.7 0 0 1 4.6 2.46c1-1.26 1.98-2.25 2.87-2.82A7.4 7.4 0 0 1 77.4 48Zm0 4c-.51 0-1.13.22-1.82.65-2.13 1.36-6.25 8.43-7.76 11.18a2.43 2.43 0 0 1-2.14 1.31c-1.54 0-2.75-1.53-.14-3.48 3.91-2.93 2.54-7.72.67-8.01a1.54 1.54 0 0 0-.24-.02c-1.7 0-2.45 2.93-2.45 2.93s-2.2 5.52-5.97 9.3c-3.78 3.77-3.98 6.8-1.22 10.83 1.87 2.75 5.47 3.58 9.15 3.58 3.82 0 7.73-.9 9.93-1.46.1-.03 13.45-3.8 11.76-7-.29-.54-.75-.76-1.34-.76-2.38 0-6.71 3.54-8.57 3.54-.42 0-.71-.17-.83-.6-.8-2.85 12.05-4.05 10.97-8.17-.19-.73-.7-1.02-1.44-1.02-3.14 0-10.2 5.53-11.68 5.53-.1 0-.19-.03-.23-.1-.74-1.2-.34-2.04 4.88-5.2 5.23-3.16 8.9-5.06 6.8-7.33-.23-.26-.57-.38-.98-.38-3.18 0-10.67 6.82-10.67 6.82s-2.02 2.1-3.24 2.1a.74.74 0 0 1-.68-.38c-.87-1.46 8.05-8.22 8.55-11.01.34-1.9-.24-2.85-1.31-2.85Z" /> <path fill="#FFD21E" d="M56.33 76.69c-2.75-4.04-2.56-7.07 1.22-10.84 3.77-3.77 5.97-9.3 5.97-9.3s.82-3.2 2.7-2.9c1.86.3 3.23 5.08-.68 8.01-3.92 2.93.78 4.92 2.28 2.17 1.51-2.75 5.63-9.82 7.76-11.18 2.13-1.35 3.64-.6 3.13 2.2-.5 2.79-9.42 9.55-8.55 11 .86 1.47 3.92-1.71 3.92-1.71s9.58-8.71 11.66-6.44c2.08 2.27-1.58 4.17-6.8 7.33-5.23 3.16-5.63 4-4.9 5.2.75 1.2 12.28-8.53 13.36-4.4 1.08 4.11-11.76 5.3-10.97 8.15.8 2.85 9.05-5.38 10.74-2.18 1.69 3.21-11.65 6.98-11.76 7.01-4.31 1.12-15.26 3.49-19.08-2.12Z" /> </svg>Hugging Face</a>
+          <a class="btn oauth-btn slack" data-provider="slack" href="/api/oauth/slack/start" hidden><svg class="o-logo" viewBox="0 0 127 127" fill="none" aria-hidden="true"> <path d="M27.2 80c0 7.3-5.9 13.2-13.2 13.2C6.7 93.2.8 87.3.8 80c0-7.3 5.9-13.2 13.2-13.2h13.2V80zm6.6 0c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2v33c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V80z" fill="#E01E5A"/> <path d="M47 27c-7.3 0-13.2-5.9-13.2-13.2C33.8 6.5 39.7.6 47 .6c7.3 0 13.2 5.9 13.2 13.2V27H47zm0 6.7c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H13.9C6.6 60.1.7 54.2.7 46.9c0-7.3 5.9-13.2 13.2-13.2H47z" fill="#36C5F0"/> <path d="M99.9 46.9c0-7.3 5.9-13.2 13.2-13.2 7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H99.9V46.9zm-6.6 0c0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V13.8C66.9 6.5 72.8.6 80.1.6c7.3 0 13.2 5.9 13.2 13.2v33.1z" fill="#2EB67D"/> <path d="M80.1 99.8c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2-7.3 0-13.2-5.9-13.2-13.2V99.8h13.2zm0-6.6c-7.3 0-13.2-5.9-13.2-13.2 0-7.3 5.9-13.2 13.2-13.2h33.1c7.3 0 13.2 5.9 13.2 13.2 0 7.3-5.9 13.2-13.2 13.2H80.1z" fill="#ECB22E"/> </svg>Slack</a>
+          <a class="btn oauth-btn linuxdo" data-provider="linuxdo" href="/api/oauth/linuxdo/start" hidden><span class="p-logo" aria-hidden="true">L</span>LINUX DO</a>
+        </div>
+      </div>
+      <div class="links">
+        <button type="button" class="link" data-go="login">已有账号？去登录</button>
+      </div>
+    </section>
+
+    <section id="view-forgot" class="view" hidden>
+      <h1>找回密码</h1>
+      <p class="lede">验证码会发到注册时的邮箱</p>
+      <form id="form-forgot" novalidate>
+        <label for="forgot-account">账号</label>
+        <input id="forgot-account" type="text" autocomplete="username" placeholder="用户名 / 邮箱">
+        <label for="forgot-code">验证码</label>
+        <div class="code-row">
+          <input id="forgot-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 位验证码">
+          <button type="button" id="btn-forgot-code" class="btn-code">获取验证码</button>
+        </div>
+        <div id="forgot-code-status" class="hint" role="status"></div>
+        <label for="forgot-password">新密码</label>
+        <input id="forgot-password" type="password" autocomplete="new-password" placeholder="至少 8 位，含大小写字母和数字">
+        <div id="forgot-password-status" class="hint" role="status"></div>
+        <label for="forgot-confirm">确认密码</label>
+        <input id="forgot-confirm" type="password" autocomplete="new-password" placeholder="请再次输入密码">
+        <div id="forgot-confirm-status" class="hint" role="status"></div>
+        <div id="forgot-msg" class="msg" role="alert"></div>
+        <button type="submit" class="btn primary">重置密码</button>
+      </form>
+      <div class="links">
+        <button type="button" class="link" data-go="login">返回登录</button>
+      </div>
+    </section>
+
+    <section id="view-home" class="view" hidden>
+      <div class="console-head">
+        <div>
+          <h1>控制台</h1>
+          <p class="lede">欢迎，<span id="home-username"></span></p>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="link" data-go="password">账号安全</button>
+          <button type="button" id="btn-logout" class="ghost">登出</button>
+        </div>
+      </div>
+      <div id="home-msg" class="msg" role="alert"></div>
+      <div id="low-balance" class="low-balance" role="alert" hidden>
+        <span><strong>您的额度已用完</strong>，需要充值后才能继续调用 API 和对话调试。</span>
+        <button type="button" class="topup-go">去充值</button>
+      </div>
+
+      <nav class="ctabs" role="tablist" aria-label="控制台">
+        <button type="button" class="ctab active" role="tab" data-panel="usage">用量</button>
+        <button type="button" class="ctab" role="tab" data-panel="quota">额度</button>
+        <button type="button" class="ctab" role="tab" data-panel="keys">API Keys</button>
+        <button type="button" class="ctab" role="tab" data-panel="play">对话调试</button>
+        <button type="button" class="ctab" role="tab" data-panel="docs">接入文档</button>
+        <button type="button" class="ctab" role="tab" data-panel="admin" hidden>兑换码</button>
+      </nav>
+
+      <div id="panel-usage" class="panel" role="tabpanel">
+        <div class="seg" role="group" aria-label="时间范围">
+          <button type="button" class="seg-btn" data-days="1">今天</button>
+          <button type="button" class="seg-btn active" data-days="7">7 天</button>
+          <button type="button" class="seg-btn" data-days="30">30 天</button>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>调用次数</span><b id="st-calls">–</b><em id="st-errors"></em></div>
+          <div class="stat"><span>输入 tokens</span><b id="st-prompt">–</b></div>
+          <div class="stat"><span>输出 tokens</span><b id="st-completion">–</b></div>
+          <div class="stat"><span>费用（估算）</span><b id="st-cost">–</b><em id="st-unpriced"></em></div>
+        </div>
+        <h3>按天</h3>
+        <div class="tbl-wrap"><table id="tbl-day"></table></div>
+        <h3>按模型</h3>
+        <div class="tbl-wrap"><table id="tbl-model"></table></div>
+        <h3>按 Key</h3>
+        <div class="tbl-wrap"><table id="tbl-key"></table></div>
+        <h3>最近 20 次调用</h3>
+        <div class="tbl-wrap"><table id="tbl-recent"></table></div>
+      </div>
+
+      <div id="panel-quota" class="panel" role="tabpanel" hidden>
+        <div class="stats">
+          <div class="stat"><span>账户余额</span><b id="q-balance">–</b><em id="q-balance-sub">每次调用按用量从余额扣费</em></div>
+          <div class="stat"><span>今日消费</span><b id="q-spent">–</b><em id="q-spent-sub"></em></div>
+          <div class="stat"><span>每个 Key 频率限制</span><b id="q-rpm">–</b><em id="q-rpm-sub"></em></div>
+        </div>
+        <div id="topup-msg" class="msg" role="alert"></div>
+
+        <h3>充值</h3>
+        <div class="seg" role="group" aria-label="充值金额" id="topup-amounts">
+          <button type="button" class="seg-btn active" data-amount="5">$5</button>
+          <button type="button" class="seg-btn" data-amount="10">$10</button>
+          <button type="button" class="seg-btn" data-amount="20">$20</button>
+          <button type="button" class="seg-btn" data-amount="50">$50</button>
+        </div>
+        <div class="pay-methods">
+          <label class="pm" id="pm-mock-wrap" hidden><input type="radio" name="pm" value="mock" checked> 模拟支付（测试用，仅管理员可见）</label>
+          <label class="pm off"><input type="radio" name="pm" value="paypal" disabled> PayPal（即将开通）</label>
+          <label class="pm off"><input type="radio" name="pm" value="wechat" disabled> 微信 / 支付宝：转账给站长，获取兑换码后在下方兑换</label>
+        </div>
+        <button type="button" class="btn primary small" id="btn-topup">去支付</button>
+
+        <h3>使用兑换码</h3>
+        <form id="form-redeem" class="inline-form" novalidate>
+          <input id="redeem-code" type="text" autocomplete="off" spellcheck="false" placeholder="RELAY-XXXX-XXXX-XXXX">
+          <button type="submit" class="btn primary small">兑换</button>
+        </form>
+        <div id="redeem-msg" class="msg" role="alert"></div>
+
+        <h3>充值记录</h3>
+        <div class="tbl-wrap"><table id="tbl-orders"></table></div>
+      </div>
+
+      <div id="panel-admin" class="panel" role="tabpanel" hidden>
+        <h3 style="margin-top:0">生成兑换码</h3>
+        <form id="form-codes" class="admin-form" novalidate>
+          <label>增加余额（美元）<input id="code-amount" type="number" min="0" step="0.01" value="5"></label>
+          <label>可兑换次数（1–10）<input id="code-uses" type="number" min="1" max="10" value="10"></label>
+          <label>生成数量（1–50）<input id="code-count" type="number" min="1" max="50" value="1"></label>
+          <label>备注<input id="code-note" type="text" maxlength="60" placeholder="比如：张三 ¥10"></label>
+          <label class="check"><input id="code-rpm" type="checkbox"> 同时解除每分钟 60 次限制</label>
+          <button type="submit" class="btn primary small">生成</button>
+        </form>
+        <div id="codes-msg" class="msg" role="alert"></div>
+        <div id="codes-new" class="keybox" hidden>
+          <p>已生成，复制发给用户。每个码最多兑换 <b id="codes-new-uses"></b> 次，同一账号只能兑换一次。</p>
+          <div class="copy-row"><code id="codes-new-list"></code><button type="button" class="ghost" id="btn-copy-codes">复制全部</button></div>
+        </div>
+        <h3>已生成的兑换码</h3>
+        <div class="tbl-wrap"><table id="tbl-codes"></table></div>
+      </div>
+
+      <div id="panel-keys" class="panel" role="tabpanel" hidden>
+        <form id="form-key" class="inline-form" novalidate>
+          <input id="key-name" type="text" maxlength="40" placeholder="Key 名称，例如：我的脚本">
+          <button type="submit" class="btn primary small">创建 Key</button>
+        </form>
+        <div id="key-msg" class="msg" role="alert"></div>
+        <div id="key-new" class="keybox" hidden>
+          <p>新 Key 已创建。<b>它只显示这一次</b>，请马上复制保存：</p>
+          <div class="copy-row"><code id="key-new-value"></code><button type="button" class="ghost" id="btn-copy-key">复制</button></div>
+        </div>
+        <div class="tbl-wrap"><table id="tbl-keys"></table></div>
+      </div>
+
+      <div id="panel-play" class="panel" role="tabpanel" hidden>
+        <div class="play-bar">
+          <select id="play-model" aria-label="模型"></select>
+          <select id="play-effort" aria-label="思考强度">
+            <option value="">思考强度：默认</option>
+            <option value="low">low</option>
+            <option value="medium">medium</option>
+            <option value="high">high</option>
+          </select>
+          <button type="button" id="play-clear" class="link">清空对话</button>
+        </div>
+        <div id="play-log" class="chat" aria-live="polite"><p class="chat-empty">选一个模型，发条消息试试。这里的调用也会计入用量。</p></div>
+        <form id="form-play" class="play-form" novalidate>
+          <textarea id="play-input" rows="3" placeholder="输入消息，Enter 发送，Shift + Enter 换行"></textarea>
+          <button type="submit" id="play-send" class="btn primary small">发送</button>
+        </form>
+      </div>
+
+      <div id="panel-docs" class="panel docs" role="tabpanel" hidden>
+        <p>中转站兼容 OpenAI 的接口格式。任何支持「自定义 Base URL」的 OpenAI 客户端或 SDK，把地址和 Key 换成下面的就能用。</p>
+        <h3>接口地址</h3>
+        <div class="copy-row"><code id="doc-base"></code><button type="button" class="ghost" data-copy="doc-base">复制</button></div>
+        <h3>可用模型</h3>
+        <div class="tbl-wrap"><table id="tbl-models"></table></div>
+        <h3>在 Codex 里使用</h3>
+        <ol class="steps">
+          <li>在 Codex 里选「使用 API 密钥登录」（命令行：<code>codex login --with-api-key</code>），粘贴你在「API Keys」里创建的 <code>sk-relay-...</code>。</li>
+          <li>打开 Codex 的配置文件（Windows：<code>%USERPROFILE%\.codex\config.toml</code>；macOS / Linux：<code>~/.codex/config.toml</code>），加入下面这段。用 CC Switch 的话，把同样的内容填进它的 Codex 配置里。</li>
+          <li>重启 Codex。顶部显示 <code>model: relay-chat</code>、<code>provider: relay</code> 就是接上了。</li>
+          <li>切换模型：在 Codex 里输入 <code>/model</code>，列表里只有本站的模型（Relay Chat / Relay Reasoner），选哪个就用哪个；命令行可用 <code>-m relay-reasoner</code>。</li>
+        </ol>
+        <div class="code-wrap"><pre id="doc-codex"></pre><button type="button" class="ghost" data-copy="doc-codex">复制</button></div>
+        <h3>在 Claude Code 里使用</h3>
+        <ol class="steps">
+          <li>用 CC Switch：切到 Claude，新建供应商，「请求地址 / Base URL」填 <code id="doc-cc-base"></code>（不要带 /v1），API Key 填你的 <code>sk-relay-...</code>，模型填 <code>relay-chat</code>。</li>
+          <li>不用 CC Switch：把下面这段放进 Claude Code 的配置文件 <code>%USERPROFILE%\.claude\settings.json</code>（macOS / Linux：<code>~/.claude/settings.json</code>），把 Key 换成你自己的。</li>
+          <li>Claude Code 里输入 <code>/model</code> 可以切换；想要深度思考就用 <code>relay-reasoner[1m]</code>。</li>
+        </ol>
+        <div class="code-wrap"><pre id="doc-claude"></pre><button type="button" class="ghost" data-copy="doc-claude">复制</button></div>
+        <h3>cURL</h3>
+        <div class="code-wrap"><pre id="doc-curl"></pre><button type="button" class="ghost" data-copy="doc-curl">复制</button></div>
+        <h3>Python（openai SDK）</h3>
+        <div class="code-wrap"><pre id="doc-py"></pre><button type="button" class="ghost" data-copy="doc-py">复制</button></div>
+        <h3>限制</h3>
+        <ul id="doc-limits"></ul>
+      </div>
+    </section>
+
+    <section id="view-password" class="view" hidden>
+      <h1>账号安全</h1>
+      <h2 class="sec-title">通行密钥（指纹 / 面容登录）</h2>
+      <p class="lede">添加后刷指纹、看一下面容或输入锁屏密码就能登录。电脑上会显示二维码，用手机扫码后存到手机的密码管理里。</p>
+      <ul id="passkey-list" class="pk-list"></ul>
+      <button type="button" id="btn-passkey-add" class="btn passkey"><svg class="pk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.2 4.2"/><path d="M8.5 9.5a3.5 3.5 0 0 1 7 0V14a11 11 0 0 1-.6 3.6"/><path d="M5.5 16.5A13 13 0 0 0 6 13V9.5a6 6 0 0 1 9.4-4.9"/><path d="M18.2 7.5a6 6 0 0 1 .3 2V13a15 15 0 0 1-.4 3.4"/><path d="M3.4 12.5V9.5a8.6 8.6 0 0 1 1.4-4.7"/></svg>添加通行密钥</button>
+      <div id="passkey-msg" class="msg" role="alert"></div>
+      <h2 class="sec-title" id="pw-title">修改密码</h2>
+      <p class="lede" id="pw-lede">输入当前密码，设置新密码</p>
+      <form id="form-password" novalidate>
+        <label for="pw-old">当前密码</label>
+        <input id="pw-old" type="password" autocomplete="current-password" placeholder="请输入当前密码">
+        <label for="pw-new">新密码</label>
+        <input id="pw-new" type="password" autocomplete="new-password" placeholder="至少 8 位，含大小写字母和数字">
+        <div id="pw-new-status" class="hint" role="status"></div>
+        <label for="pw-confirm">确认密码</label>
+        <input id="pw-confirm" type="password" autocomplete="new-password" placeholder="请再次输入密码">
+        <div id="pw-confirm-status" class="hint" role="status"></div>
+        <div id="password-msg" class="msg" role="alert"></div>
+        <button type="submit" class="btn primary">保存新密码</button>
+      </form>
+      <div class="links">
+        <button type="button" class="link" data-go="home">返回</button>
+      </div>
+    </section>
+
+  </div>
+  <p class="legal-links"><a href="/privacy.html">隐私政策</a> · <a href="/terms.html">服务条款</a></p>
+</div>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script>setTimeout(function () { var c = document.documentElement.classList; if (!c.contains('bg-ready')) c.add('no-webgl'); }, 3500);</script>
+<script src="/app.js"></script>
+<script src="/console.js"></script>
+<script type="module" src="/bg.js"></script>
+</body>
+</html>

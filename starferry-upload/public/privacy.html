@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>隐私政策 · 星渡</title>
+<meta name="theme-color" content="#05060d">
+<link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+<main>
+  <div class="top"><span class="brand">星渡 StarFerry</span><a href="/">← 返回首页</a></div>
+
+  <h1>隐私政策</h1>
+  <p class="meta">生效日期：2026 年 11 月 23 日 · 适用于星渡（relay-auth.pages.dev，以下简称「本站」）</p>
+
+  <p>本站是一个 AI 模型接口中转服务：你注册账号、创建 API Key 后，可以通过本站的统一接口调用大模型。本政策说明我们收集哪些信息、怎么用、交给谁、保存多久，以及你有哪些权利。</p>
+
+  <h2>一、我们收集的信息</h2>
+  <table>
+    <tr><th>信息</th><th>什么时候收集</th><th>用途</th></tr>
+    <tr><td>邮箱地址</td><td>用邮箱注册、找回密码时；使用第三方账号登录且该平台提供了已验证的邮箱时</td><td>识别账号、发送验证码、账号找回</td></tr>
+    <tr><td>用户名</td><td>注册时（用通行密钥注册且未填写时，由系统自动生成）</td><td>登录、在控制台显示</td></tr>
+    <tr><td>密码</td><td>用邮箱注册或重置密码时</td><td>登录验证。只保存加盐哈希（PBKDF2），不保存明文，我们也无法看到你的密码</td></tr>
+    <tr><td>第三方账号标识、用户名和邮箱</td><td>使用 Google、GitHub、Gitee（码云）、Discord、Hugging Face 或 Slack 登录时</td><td>把你的第三方账号和本站账号对应起来。我们只申请登录所需的基础权限（账号标识、用户名、邮箱），不读取你在这些平台上的文件、邮件、消息、仓库、通讯录等任何其他数据，也不会以你的名义发布任何内容</td></tr>
+    <tr><td>通行密钥的公钥</td><td>你用指纹 / 面容注册或添加通行密钥时</td><td>验证登录。只保存公钥、设备名称和使用时间。<strong>你的指纹、面容等生物特征信息只在你自己的设备上验证，从不发送给本站</strong>，私钥也始终保存在你的设备或密码管理器里</td></tr>
+    <tr><td>API Key</td><td>你在控制台创建时</td><td>验证接口调用。只保存哈希，完整 Key 仅在创建时显示一次</td></tr>
+    <tr><td>调用记录</td><td>每次调用接口或使用「对话调试」时</td><td>用量统计、计费、额度控制、故障排查。包括：时间、所用模型、输入 / 输出 token 数、费用、成功或失败、耗时</td></tr>
+    <tr><td>余额、充值订单和兑换记录</td><td>注册赠送额度、充值、使用兑换码时</td><td>计算和扣减余额、查询订单</td></tr>
+    <tr><td>IP 地址</td><td>获取验证码、注册领取赠送额度时</td><td>防止刷验证码、批量注册领取额度等滥用行为</td></tr>
+  </table>
+
+  <h3>我们不会保存你发给模型的内容</h3>
+  <p>你通过接口或「对话调试」发送的提示词、上传的内容，以及模型返回的回答，<strong>本站只做实时转发，不写入数据库、不做记录</strong>。</p>
+
+  <h2>二、Cookie</h2>
+  <p>本站只使用登录必需的 Cookie：一个登录会话 Cookie（有效期 7 天），以及使用第三方账号登录时临时用于防伪造的 Cookie（10 分钟后失效）。我们<strong>不使用</strong>广告、统计或第三方追踪 Cookie。</p>
+
+  <h2>三、我们与谁共享信息</h2>
+  <p>我们不出售你的个人信息。为提供服务，以下第三方会在必要范围内处理相关数据：</p>
+  <ul>
+    <li><strong>第三方大模型服务商</strong>：你调用接口时，你的请求内容会被转发给为本站提供模型能力的第三方服务商来生成回答。它们按各自的隐私政策处理这些内容。请不要通过本站发送你不希望第三方处理的敏感信息。</li>
+    <li><strong>Cloudflare</strong>：网站托管和数据库。</li>
+    <li><strong>邮件发送服务商</strong>：用于把验证码发到你的邮箱，只会接收你的邮箱地址和验证码。</li>
+    <li><strong>Google、GitHub、Gitee（码云）、Discord、Hugging Face、Slack</strong>：仅在你选择用对应账号登录时，用于完成登录。你在这些平台上的授权由它们按各自的隐私政策处理，你可以随时在对应平台的设置里撤销对本站的授权。</li>
+  </ul>
+  <p>此外，如法律法规要求或有权机关依法要求，我们可能依法提供相关信息。</p>
+
+  <h2>四、保存期限</h2>
+  <ul>
+    <li>账号信息、第三方账号关联、通行密钥公钥、API Key 哈希、调用记录、余额与订单记录：在你的账号存续期间保存；账号删除后一并删除。你也可以随时在「账号安全」里删除某个通行密钥。</li>
+    <li>验证码：5 分钟内有效，只保存哈希。通行密钥登录用的一次性挑战码：5 分钟内有效，用后即删。</li>
+    <li>用于防滥用的 IP 记录：约 2 天后自动删除。</li>
+    <li>登录会话：最长 7 天，退出登录或修改密码后立即失效。</li>
+  </ul>
+
+  <h2>五、数据存储与安全</h2>
+  <p>数据存储在 Cloudflare 的服务器上，可能位于你所在国家或地区以外。我们采取了以下措施保护数据：全站 HTTPS 加密传输；密码、API Key、验证码只保存哈希；通行密钥只保存公钥，登录时校验签名；登录 Cookie 设置为 HttpOnly 和 Secure；对验证码和接口调用做频率限制。但任何系统都无法保证绝对安全，请妥善保管你的密码和 API Key。</p>
+
+  <h2>六、你的权利</h2>
+  <ul>
+    <li>在控制台查看你的用量记录和余额、创建或删除 API Key；在「账号安全」里修改密码、添加或删除通行密钥。</li>
+    <li>通过「忘记密码」重置密码。</li>
+    <li>要求查询、更正或删除你的个人信息，或注销账号：请发邮件到下方联系邮箱，我们会在核实身份后尽快处理。</li>
+  </ul>
+
+  <h2>七、未成年人</h2>
+  <p>本站不面向 14 周岁以下的未成年人。如果你未满 14 周岁，请不要注册或使用本站。</p>
+
+  <h2>八、政策更新</h2>
+  <p>我们可能会更新本政策，更新后会修改本页顶部的生效日期。重大变化会在网站上提示。</p>
+
+  <h2>九、联系我们</h2>
+  <p>对本政策有任何问题，或要行使上述权利，请联系：<a href="mailto:jiangyan19881114@gmail.com">jiangyan19881114@gmail.com</a></p>
+
+  <section class="lang" lang="en">
+    <h1>Privacy Policy</h1>
+    <p class="meta">Effective November 23, 2026 · StarFerry, relay-auth.pages.dev ("the Service")</p>
+    <p>The Service is an AI model API relay: after creating an account and an API key, you call large language models through our unified endpoint.</p>
+    <h2>Information we collect</h2>
+    <ul>
+      <li><strong>Email address</strong> and <strong>username</strong>: to identify your account, send verification codes and recover access. Accounts created with a passkey may have an auto-generated username and no email.</li>
+      <li><strong>Password</strong> (email sign-up only): stored only as a salted hash (PBKDF2); we never see it.</li>
+      <li><strong>Third-party account identifier, username and email</strong>, only if you sign in with Google, GitHub, Gitee, Discord, Hugging Face or Slack. We request only the basic sign-in scopes (identifier, profile name, email) and access no other data on those platforms (files, mail, messages, repositories, contacts), and never post on your behalf.</li>
+      <li><strong>Passkey public keys</strong>, device name and last-used time, if you sign up with or add a passkey. <strong>Your fingerprint, face or other biometric data is checked only on your own device and is never sent to us</strong>; the private key stays on your device or in your password manager.</li>
+      <li><strong>API keys</strong>: stored only as hashes; the full key is shown once.</li>
+      <li><strong>Usage records</strong> per call: time, model, input/output token counts, cost, success/failure and latency, for billing, usage statistics, quotas and troubleshooting.</li>
+      <li><strong>Balance, top-up orders and redemption records</strong>, to calculate and charge your balance.</li>
+      <li><strong>IP address</strong> when a verification code is requested or a sign-up bonus is granted, to prevent abuse.</li>
+    </ul>
+    <p><strong>We do not store the prompts you send or the responses you receive.</strong> They are relayed in real time and not written to our database.</p>
+    <h2>Cookies</h2>
+    <p>Only strictly necessary cookies: a 7-day sign-in session cookie and a 10-minute anti-forgery cookie during third-party sign-in. No advertising, analytics or third-party tracking cookies.</p>
+    <h2>Sharing</h2>
+    <p>We do not sell personal information. Data is processed, only as needed, by: <strong>third-party AI model providers</strong> that generate responses (your request content is forwarded to them and handled under their own policies); <strong>Cloudflare</strong> (hosting and database); an <strong>email delivery provider</strong> (your email address and the code only); and <strong>Google, GitHub, Gitee, Discord, Hugging Face and Slack</strong> (only when you sign in with that account; you can revoke our access in that platform's settings at any time). We may disclose information where required by law.</p>
+    <h2>Retention</h2>
+    <p>Account data, linked third-party accounts, passkey public keys, API key hashes, usage records, balance and order records are kept while your account exists and deleted with it; you can delete any passkey under 账号安全 (Account security). Verification codes and passkey challenges expire after 5 minutes. Anti-abuse IP records are deleted after about 2 days. Sessions last at most 7 days.</p>
+    <h2>Security and storage</h2>
+    <p>Data is stored on Cloudflare servers, possibly outside your country. We use HTTPS throughout, hash passwords, keys and codes, store only public keys for passkeys, set HttpOnly/Secure cookies and rate-limit sensitive actions. No system is perfectly secure; keep your password and API keys safe.</p>
+    <h2>Your rights</h2>
+    <p>You can view usage and balance, manage API keys, change your password and add or remove passkeys in the console. To access, correct or delete your personal data or close your account, email us at the address below.</p>
+    <h2>Children</h2>
+    <p>The Service is not intended for children under 14.</p>
+    <h2>Changes</h2>
+    <p>We may update this policy and will change the effective date above.</p>
+    <h2>Contact</h2>
+    <p><a href="mailto:jiangyan19881114@gmail.com">jiangyan19881114@gmail.com</a></p>
+  </section>
+
+  <footer><a href="/terms.html">服务条款 / Terms of Service</a> · <a href="/">返回首页</a></footer>
+</main>
+</body>
+</html>

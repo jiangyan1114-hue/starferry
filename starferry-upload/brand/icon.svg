@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>中转站 Relay Station</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a2050"/>
+      <stop offset="0.55" stop-color="#0b0e26"/>
+      <stop offset="1" stop-color="#05060d"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.55" stop-color="#6d7cff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#6d7cff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="planet" cx="36%" cy="32%" r="78%">
+      <stop offset="0" stop-color="#c7d2fe"/>
+      <stop offset="0.28" stop-color="#818cf8"/>
+      <stop offset="0.62" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#140f3d"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7c8cff" stop-opacity="0.15"/>
+      <stop offset="0.5" stop-color="#e0e7ff"/>
+      <stop offset="1" stop-color="#a78bfa" stop-opacity="0.15"/>
+    </linearGradient>
+    <radialGradient id="spark" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.35" stop-color="#e0e7ff"/>
+      <stop offset="1" stop-color="#a5b4fc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- app tile -->
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#a5b4fc" stroke-opacity="0.16" stroke-width="3"/>
+
+  <!-- a few stars -->
+  <g fill="#c7d2fe">
+    <circle cx="96" cy="118" r="4" opacity="0.8"/>
+    <circle cx="410" cy="96" r="3" opacity="0.6"/>
+    <circle cx="430" cy="402" r="3.5" opacity="0.55"/>
+    <circle cx="120" cy="404" r="2.5" opacity="0.5"/>
+    <circle cx="372" cy="150" r="2" opacity="0.7"/>
+  </g>
+
+  <!-- glow behind the planet -->
+  <circle cx="256" cy="256" r="178" fill="url(#halo)"/>
+
+  <g transform="rotate(-22 256 256)">
+    <!-- far half of the orbit (behind the planet) -->
+    <path d="M52 256 A204 64 0 0 1 460 256" fill="none" stroke="url(#ring)" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- planet -->
+  <circle cx="256" cy="256" r="118" fill="url(#planet)"/>
+  <!-- night-side shading + rim light -->
+  <path d="M256 138 A118 118 0 0 1 256 374 A150 150 0 0 0 256 138 Z" fill="#05060d" opacity="0.28"/>
+  <circle cx="256" cy="256" r="116" fill="none" stroke="#c7d2fe" stroke-opacity="0.35" stroke-width="4"/>
+
+  <g transform="rotate(-22 256 256)">
+    <!-- near half of the orbit (in front of the planet) -->
+    <path d="M460 256 A204 64 0 0 1 52 256" fill="none" stroke="url(#ring)" stroke-width="14" stroke-linecap="round"/>
+    <!-- the relay "packet" travelling on the orbit -->
+    <circle cx="358" cy="311" r="40" fill="url(#spark)"/>
+    <circle cx="358" cy="311" r="13" fill="#ffffff"/>
+  </g>
+</svg>

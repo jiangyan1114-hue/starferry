@@ -1,0 +1,45 @@
+星渡 StarFerry 源代码许可证 / Source License
+版权所有 (c) 2026 星渡 StarFerry。保留所有权利。
+Copyright (c) 2026 StarFerry. All rights reserved.
+
+一、允许
+你可以在本仓库中查看、阅读本代码，用于学习和安全研究。
+
+二、禁止（未经版权所有者书面许可）
+1. 复制、修改、再发布本代码或其任何部分；
+2. 部署、运营本代码或基于它改写的代码，或用它提供任何商业或非商业服务；
+3. 利用本代码中的信息攻击、入侵、扫描、压力测试或以其他方式干扰星渡（relay-auth.pages.dev）及其用户，
+   包括但不限于：绕过登录或计费、盗用他人账号或额度、批量注册、拒绝服务攻击、窃取数据；
+4. 将本代码用于训练或改进任何对外提供的机器学习模型。
+
+三、漏洞报告
+发现安全问题，请通过网站「隐私政策」页公布的联系邮箱私下告知，不要公开披露或利用。
+善意报告且未造成损害、未访问他人数据的行为，我们不会追究。
+
+四、无担保
+本代码按「现状」提供，不附带任何明示或默示的担保。使用本代码造成的任何损失，版权所有者不承担责任。
+
+五、违约
+违反本许可证的，授予你的所有权利自动终止，版权所有者保留依法追究责任的权利。
+
+----------------------------------------------------------------------
+
+1. Permitted: you may view and read this code in this repository for learning and security research.
+
+2. Prohibited without the copyright holder's written permission:
+   a) copying, modifying or redistributing this code or any part of it;
+   b) deploying or operating this code or any derivative, or using it to provide any service, commercial or not;
+   c) using information from this code to attack, intrude into, scan, load-test or otherwise interfere with
+      StarFerry (relay-auth.pages.dev) or its users, including bypassing sign-in or billing, taking over
+      accounts or balances, mass registration, denial of service, or data theft;
+   d) using this code to train or improve any machine-learning model offered to others.
+
+3. Vulnerability reports: report security issues privately to the contact email on the site's Privacy Policy
+   page; do not disclose or exploit them publicly. Good-faith reports that cause no harm and access no other
+   user's data will not be pursued.
+
+4. No warranty: provided "as is", without warranty of any kind. The copyright holder is not liable for any
+   damages arising from its use.
+
+5. Termination: any breach automatically terminates all rights granted here; the copyright holder reserves
+   all legal remedies.
